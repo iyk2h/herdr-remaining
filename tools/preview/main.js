@@ -12,9 +12,10 @@ export default class RemainingPreview extends Remaining {
     const now = Date.now();
     this.examples = [
       { id: 'example-claude', provider: 'claude', label: 'Claude', badge: 'C', tint: 'ansi3', used: [22, 40], reset: [80, 3 * 1440 + 12 * 60] },
-      { id: 'example-work', provider: 'codex', label: 'Work · Codex', badge: 'W', tint: 'ansi2', used: [60, 75], reset: [190, 4 * 1440 + 19 * 60] },
-      { id: 'example-personal', provider: 'codex', label: 'Personal · Codex', badge: 'P', tint: 'ansi4', used: [null, 100], reset: [null, 3 * 1440 + 2 * 60] },
-    ].map((account) => ({ ...account, status: 'ok', fetchedAt: now, windows: [300, 10080].flatMap((minutes, index) => account.used[index] === null ? [] : [{
+      { id: 'example-work', provider: 'codex', label: 'Work · Codex', badge: 'W', tint: 'ansi2', used: [60, 75], reset: [190, 4 * 1440 + 19 * 60], credits: [20 * 60, 26 * 1440] },
+      { id: 'example-personal', provider: 'codex', label: 'Personal · Codex', badge: 'P', tint: 'ansi4', used: [null, 100], reset: [null, 3 * 1440 + 2 * 60], credits: [12 * 1440] },
+    ].map((account) => ({ ...account, status: 'ok', fetchedAt: now,
+      resetCredits: (account.credits ?? []).map((minutes) => ({ expiresAt: now + minutes * 60000 })), windows: [300, 10080].flatMap((minutes, index) => account.used[index] === null ? [] : [{
       label: index ? 'Weekly' : '5-hour', minutes, used: account.used[index], resetAt: now + account.reset[index] * 60000,
     }]) }));
   }

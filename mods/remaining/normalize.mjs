@@ -29,6 +29,17 @@ export function codexWindows(payload) {
   return rows;
 }
 
+// The cache keeps expiry times only. Credit IDs and provider text stay out of local files.
+export function codexResetCredits(payload) {
+  const source = payload?.rateLimitResetCredits;
+  if (!source || typeof source !== 'object') return null;
+  const rows = Array.isArray(source.credits)
+    ? source.credits.filter((credit) => credit?.status === 'available')
+      .map((credit) => ({ expiresAt: Number.isFinite(credit.expiresAt) && credit.expiresAt > 0 ? credit.expiresAt * 1000 : null }))
+    : Array.from({ length: Number.isInteger(source.availableCount) && source.availableCount > 0 ? source.availableCount : 0 }, () => ({ expiresAt: null }));
+  return rows.sort((a, b) => (a.expiresAt ?? Infinity) - (b.expiresAt ?? Infinity)).slice(0, 20);
+}
+
 export function claudeWindows(payload) {
   const rows = [];
   for (const [key, label, minutes] of [['five_hour', '5-hour', 300], ['seven_day', 'Weekly', 10080]]) {

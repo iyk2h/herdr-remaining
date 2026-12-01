@@ -58,3 +58,32 @@ export function shortAge(at, now = Date.now()) {
 export function oldestFetch(accounts) {
   return accounts.length && accounts.every((a) => Number.isFinite(a.fetchedAt)) ? Math.min(...accounts.map((a) => a.fetchedAt)) : null;
 }
+
+const clock = (at) => {
+  const d = new Date(at);
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+export function resetCredits(account, now = Date.now()) {
+  const rows = Array.isArray(account?.resetCredits) ? account.resetCredits : [];
+  return rows.filter((credit) => credit && (!Number.isFinite(credit.expiresAt) || credit.expiresAt > now));
+}
+
+export function resetCreditLines(account, now = Date.now()) {
+  const rows = resetCredits(account, now);
+  if (!rows.length) return [];
+  return [`${rows.length} limit ${rows.length === 1 ? 'reset' : 'resets'} available`,
+    ...rows.map((credit) => Number.isFinite(credit.expiresAt) ? `Use by ${clock(credit.expiresAt)}` : 'Expiry time unavailable')];
+}
+
+export function resetCreditTone(account, now = Date.now()) {
+  const first = resetCredits(account, now).find((credit) => Number.isFinite(credit.expiresAt));
+  return first && first.expiresAt - now <= 86400000 ? 'working' : null;
+}
+
+export function resetCreditSummary(account, now = Date.now()) {
+  const rows = resetCredits(account, now);
+  if (!rows.length) return null;
+  const times = rows.filter((credit) => Number.isFinite(credit.expiresAt)).map((credit) => clock(credit.expiresAt));
+  return `${rows.length} limit ${rows.length === 1 ? 'reset' : 'resets'}${times.length ? ` · use by ${times.join(', ')}` : ''}`;
+}

@@ -8,6 +8,7 @@ It reuses existing CLI logins.
 Bars is the default style. It shows remaining percentages and one weekly bar.
 Rings shows the same values in small dials.
 Both styles keep the same account positions and reset countdowns.
+A ticket next to an account name shows the count of available Codex limit resets.
 
 ## Install
 
@@ -78,7 +79,8 @@ Ask your assistant to adapt the installation paths.
 | Copy diagnostics | Copies a report without account identities or limit values. |
 | Copy settings / Restore settings | Transfers Remaining settings through the clipboard. |
 | Right-click an account | Opens the official usage page. The browser can use a different login. |
-| Hover over an account | Shows exact reset times, account identity, and query details. |
+| Hover over an account | Shows the account email, exact reset times, limit resets, and query errors. |
+| Hover over the ticket | Shows the available Codex limit resets and the expiry time of each one. |
 
 Optional keybinding actions are `remaining.refresh`, `remaining.settings`, `remaining.bars`, and `remaining.rings`.
 The mod adds no default keybindings or limit notifications.

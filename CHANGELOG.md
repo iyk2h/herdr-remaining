@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+This version adds these features:
+
+- A ticket next to the account name shows the count of available Codex limit resets.
+- Hover shows the expiry time of each limit reset.
+- The ticket uses the warning color when the earliest expiry is within 24 hours.
+
+The cache schema is 4. The first read after the update queries the providers again.
+
 ## 1.1.1
 
 This version corrects these problems:

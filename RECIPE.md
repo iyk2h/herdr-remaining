@@ -8,6 +8,7 @@ The [README](README.md) contains the overview, preview, and installation procedu
 ## What you see
 
 Each account has a badge, remaining percentages, and a reset clock.
+A ticket shows available Codex limit resets. Hover shows the expiry time of each one.
 Bars uses a weekly track. Rings uses dials without moving account rows.
 [Themes](mods/remaining/THEMES.md) defines the exact geometry and conditional columns.
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
-import { codexWindows, claudeWindows, failedAccount } from './normalize.mjs';
+import { codexWindows, codexResetCredits, claudeWindows, failedAccount } from './normalize.mjs';
 import { nextRefreshAt } from './refresh-policy.mjs';
 import { loadProfiles } from './profiles.mjs';
 import { pollingPreferences, enabledProfiles } from './preferences.mjs';
@@ -16,7 +16,7 @@ const exec = promisify(execFile);
 const root = dirname(fileURLToPath(import.meta.url));
 const home = homedir();
 const stateDir = join(process.env.HERDR_APP_HOME || join(home, '.config/herdr-app'), 'data/remaining');
-export const SNAPSHOT_VERSION = 3;
+export const SNAPSHOT_VERSION = 4;
 export const snapshotKey = (profiles, prefs) => createHash('sha256').update(JSON.stringify([profiles, prefs])).digest('hex');
 
 export class UsageError extends Error {
@@ -80,7 +80,7 @@ export async function codex(profile) {
     if (current.toLowerCase() !== email.toLowerCase()) { email = null; throw new UsageError('Account changed during refresh; retry'); }
     const windows = codexWindows(payload);
     if (!windows.length) throw new UsageError('No supported subscription limits returned');
-    return { email, windows, ordinaryUsageAllowed: payload?.ordinaryUsageAllowed ?? null };
+    return { email, windows, ordinaryUsageAllowed: payload?.ordinaryUsageAllowed ?? null, resetCredits: codexResetCredits(payload) };
   } catch (error) {
     // Identity failures must discard cached numbers, even when a previous request succeeded.
     throw new UsageError(error instanceof UsageError ? error.message : 'Unable to read Codex limits',

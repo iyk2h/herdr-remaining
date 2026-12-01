@@ -68,7 +68,8 @@ An account identity change or an unverified login clears old limit values.
 
 The cache file is `$HERDR_APP_HOME/data/remaining/usage.json`.
 The default app home is `~/.config/herdr-app`.
-The cache contains account emails and normalized limits.
+The cache contains account emails, normalized limits, and expiry times of Codex limit resets.
+It does not contain the IDs or the provider text of limit resets.
 The directory mode is `0700`. The file mode is `0600`.
 
 Herdr shared state also contains the last snapshot and Remaining preferences.

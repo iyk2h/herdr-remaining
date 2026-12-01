@@ -116,7 +116,7 @@ Opaque Codex bucket IDs and labels do not identify a model.
 Without a matching reported window, an account has `modelCoverage: not_reported` and no model recommendation.
 If missing model data is the only obstacle, the report uses `model_limits_unavailable`.
 This state means unknown model capacity. It does not prove that the model cannot operate.
-Cache schema 3 requires a fresh read after an update from older model metadata.
+Cache schema 4 requires a fresh read after an update from an older cache.
 
 ## Back up and restore settings
 

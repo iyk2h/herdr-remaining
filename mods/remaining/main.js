@@ -2,7 +2,7 @@ import { View, div, svg } from 'gpui-kit';
 import { h_flex, v_flex, Button } from 'gpui-base';
 import { appHome, exec, theme, nextCommand, shared, setShared, props, openOverlay, closeOverlay, watchFolder } from 'herdr';
 import { nextRefreshAt, RETRY_MS } from './refresh-policy.mjs';
-import { remaining, amount, quotaTone, quotaPair, quotaColumns, quotaDescription, rowMetrics, resetLabel, resetSummary, shortAge, oldestFetch } from './presentation.mjs';
+import { remaining, amount, quotaTone, quotaPair, quotaColumns, quotaDescription, rowMetrics, resetLabel, resetSummary, shortAge, oldestFetch, resetCredits, resetCreditLines, resetCreditSummary, resetCreditTone } from './presentation.mjs';
 import { preferences, pollingPreferences, INTERVALS, orderedAccounts, moveAccount } from './preferences.mjs';
 import { DEFAULT_THEMES, activeTheme } from './theme-format.mjs';
 import { usagePage, refreshFeedback, refreshResult } from './account-actions.mjs';
@@ -322,16 +322,17 @@ export default class Remaining extends View {
     const reset = resetSummary({ short, weekly });
     const stale = this.error || account.status === 'stale';
     const problem = this.error || account.error;
+    const creditLines = resetCreditLines(account);
+    const credits = resetCredits(account).length;
     const badge = div().size(appearance.sizes.badge).flex_none().rounded(5).bg(t.raised).text_color(t[account.tint] ?? t.muted)
       .text_size(10).line_height('12px').font_semibold().flex().items_center().justify_center().child(account.badge);
-    const tooltip = [account.label, account.email,
-      usagePage(account.provider) ? 'Right-click to open official usage' : null,
-      appearance.layout === 'bars' && weekly ? 'Bar · weekly remaining' : null,
-      appearance.show.short && !short ? quotaDescription(null, '5h', Date.now(), problem) : null,
-      appearance.show.weekly && !weekly ? quotaDescription(null, '7d', Date.now(), problem) : null,
+    // The row already shows the name and the percentages. The tooltip adds only hidden facts.
+    const exhausted = (account.windows ?? []).some((w) => !w.scoped && remaining(w) === 0);
+    const tooltip = [this.width < 160 ? account.label : null, account.email,
       ...(account.windows ?? []).map((w) => `${w.label} · ${amount(w)} left · ${resetLabel(w.resetAt, Date.now(), true)}`),
-      account.ordinaryUsageAllowed === false ? 'Limit reached · waiting for reset' : null,
-      updated(account.fetchedAt), problem].filter(Boolean).join('\n');
+      account.ordinaryUsageAllowed === false && !exhausted ? 'Limit reached · waiting for reset' : null,
+      resetCreditSummary(account),
+      stale || problem ? updated(account.fetchedAt) : null, problem].filter(Boolean).join('\n');
     if (this.width < 160) {
       return h_flex().id(`remaining-${account.id}`).items_center().justify_center().py(4).gap(4).tooltip(tooltip)
         .on_mouse_down('right', (event, cx) => { cx.stop_propagation(); this.openAccountMenu(account.id, event.position); })
@@ -341,8 +342,14 @@ export default class Remaining extends View {
     const top = h_flex().size_full().items_center().gap(appearance.sizes.gap)
       .when(appearance.show.badge, (e) => e.child(badge))
       .child(v_flex().flex_1().min_w(0).justify_center().gap(1)
-        .child(div().truncate().text_size(appearance.sizes.font).line_height(`${appearance.sizes.font + 1}px`)
-          .font_semibold().text_color(this.ink(appearance.colors.text, account)).child(account.label))
+        .child(h_flex().min_w(0).gap(5).items_center()
+          .child(div().min_w(0).truncate().text_size(appearance.sizes.font).line_height(`${appearance.sizes.font + 1}px`)
+            .font_semibold().text_color(this.ink(appearance.colors.text, account)).child(account.label))
+          .when(credits > 0, (e) => e.child(h_flex().id(`remaining-credits-${account.id}`).flex_none().gap(2).items_center()
+            .text_color(resetCreditTone(account) ? t.working : t.muted)
+            .tooltip(creditLines.join('\n')).accessibility_label(creditLines.join(', '))
+            .child(svg(`mods/${MOD}/icons/ticket.svg`).size(10).flex_none())
+            .child(div().text_size(10).line_height('11px').child(String(credits))))))
         .when(Boolean(reset), (e) => e.child(h_flex().min_w(0).gap(3).items_center()
           .text_color(this.ink(appearance.colors.text, account)).tooltip('Time until limit reset')
           .child(svg(`mods/${MOD}/icons/clock.svg`).size(9).flex_none())

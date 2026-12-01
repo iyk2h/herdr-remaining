@@ -69,6 +69,14 @@ The shared `rowMetrics` reserves at least 2px between the text area and the bar.
 Both styles use its `bottom` padding.
 The bar occupies the reserved space without a change to row height.
 
+A ticket icon and a count follow the account name when Codex reports available limit resets.
+The icon is 10px with a 5px gap after the name. The count uses a 10px font.
+The name truncates first. The icon and the count keep their width.
+The marker uses the `muted` token. It uses the `working` token when the earliest expiry is within 24 hours.
+Each expiry time appears on hover over the ticket as `Use by 12/25 09:05`.
+The account tooltip uses one line: `2 limit resets · use by 12/3 01:45, 12/26 15:05`.
+At widths less than 160px, only the account tooltip shows the limit resets.
+
 Preserve these positions during renderer changes.
 Do not move reset times under separate percentage columns.
 Do not change account settings during theme changes.
@@ -96,6 +104,11 @@ The bar always represents the weekly window.
 It does not change to the smallest allowance or combine windows.
 Failed queries stay distinct from exhausted limits.
 Saved values require the existing identity checks.
+
+`resetCredits[].expiresAt` contains the provider-reported expiry of one available limit reset.
+A missing list means that the provider reported no data. It does not mean zero.
+Expired entries disappear without a new query.
+Limit resets do not change percentages, tones for limits, or account recommendations.
 
 An unknown reset timestamp adds no countdown.
 An elapsed timestamp shows `Reset pending` until the provider reports new data.
