@@ -346,7 +346,7 @@ export default class Remaining extends View {
           .child(div().min_w(0).truncate().text_size(appearance.sizes.font).line_height(`${appearance.sizes.font + 1}px`)
             .font_semibold().text_color(this.ink(appearance.colors.text, account)).child(account.label))
           .when(credits > 0, (e) => e.child(h_flex().id(`remaining-credits-${account.id}`).flex_none().gap(2).items_center()
-            .text_color(resetCreditTone(account) ? t.working : t.muted)
+            .text_color(resetCreditTone(account) ? this.ink(appearance.colors.exhausted, account) : t.muted)
             .tooltip(creditLines.join('\n')).accessibility_label(creditLines.join(', '))
             .child(svg(`mods/${MOD}/icons/ticket.svg`).size(10).flex_none())
             .child(div().text_size(10).line_height('11px').child(String(credits))))))

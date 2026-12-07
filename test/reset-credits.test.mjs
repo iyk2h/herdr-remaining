@@ -28,9 +28,10 @@ test('expired credits disappear, and the hover text lists each expiry', () => {
   assert.equal(resetCreditSummary({}, now), null);
   for (const value of [null, {}, { resetCredits: null }, { resetCredits: 'bad' }, { resetCredits: [null] }]) assert.deepEqual(resetCreditLines(value, now), []);
 });
-test('only an expiry inside 24 hours gets the warning tone', () => {
+test('only an expiry inside 7 days gets the exhausted tone', () => {
   const now = 1000000000000;
-  assert.equal(resetCreditTone({ resetCredits: [{ expiresAt: now + 86400000 }] }, now), 'working');
-  assert.equal(resetCreditTone({ resetCredits: [{ expiresAt: now + 86400001 }] }, now), null);
+  assert.equal(resetCreditTone({ resetCredits: [{ expiresAt: now + 7 * 86400000 }] }, now), 'blocked');
+  assert.equal(resetCreditTone({ resetCredits: [{ expiresAt: now + 7 * 86400000 + 1 }] }, now), null);
+  assert.equal(resetCreditTone({ resetCredits: [{ expiresAt: now + 3600000 }, { expiresAt: now + 30 * 86400000 }] }, now), 'blocked');
   assert.equal(resetCreditTone({ resetCredits: [{ expiresAt: null }] }, now), null);
 });

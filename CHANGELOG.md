@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- The ticket uses the exhausted color when the earliest expiry is within 7 days.
+  Earlier, the ticket used the warning color only within 24 hours.
+
 ## 1.2.0
 
 This version adds these features:

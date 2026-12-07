@@ -72,7 +72,7 @@ The bar occupies the reserved space without a change to row height.
 A ticket icon and a count follow the account name when Codex reports available limit resets.
 The icon is 10px with a 5px gap after the name. The count uses a 10px font.
 The name truncates first. The icon and the count keep their width.
-The marker uses the `muted` token. It uses the `working` token when the earliest expiry is within 24 hours.
+The marker uses the `muted` token. It uses the `exhausted` color of the theme when the earliest expiry is within 7 days.
 Each expiry time appears on hover over the ticket as `Use by 12/25 09:05`.
 The account tooltip uses one line: `2 limit resets · use by 12/3 01:45, 12/26 15:05`.
 At widths less than 160px, only the account tooltip shows the limit resets.

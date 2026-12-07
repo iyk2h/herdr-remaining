@@ -78,7 +78,7 @@ export function resetCreditLines(account, now = Date.now()) {
 
 export function resetCreditTone(account, now = Date.now()) {
   const first = resetCredits(account, now).find((credit) => Number.isFinite(credit.expiresAt));
-  return first && first.expiresAt - now <= 86400000 ? 'working' : null;
+  return first && first.expiresAt - now <= 7 * 86400000 ? 'blocked' : null;
 }
 
 export function resetCreditSummary(account, now = Date.now()) {
